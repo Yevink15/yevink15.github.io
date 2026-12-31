@@ -43,16 +43,16 @@
         alt: "Bixby sings into a microphone under amber stage lights."
       },
       {
-        slug: "mizzou-lan", file: "44", position: "49% 35%",
+        slug: "mizzou-lan", file: "52", position: "50% 25%",
         title: "Mizzou LAN", type: "Esports",
         caption: "Teams face off at the University of Missouri",
-        alt: "A player in headphones leans toward the screen at Mizzou LAN."
+        alt: "Blue light falls across a headset-wearing player at Mizzou LAN."
       },
       {
-        slug: "gmu-esports-x-gmu-basketball-collab-2026", file: "16", position: "56% 0%",
+        slug: "gmu-esports-x-gmu-basketball-collab-2026", file: "61", position: "50% 12%",
         title: "On the court", type: "Sports",
         caption: "Mason Esports meets Mason Basketball",
-        alt: "A player in red follows through on a shot at the basket."
+        alt: "A player in green shorts rises above a defender for a two-handed dunk."
       },
       {
         slug: "nyc-2025", file: "cover", position: "50% 55%",
@@ -66,19 +66,51 @@
 
     const image = spotlight.querySelector(".spotlight-photo");
     const nav = spotlight.querySelector(".spotlight-nav");
+    const rotation = document.getElementById("featureRotation");
+    const announcement = spotlight.querySelector("[aria-live]");
+    const motion = matchMedia("(prefers-reduced-motion: reduce)");
+    const photoUrl = frame => `/albums/${encodeURIComponent(frame.album.folder || frame.slug)}/${frame.file}.jpg`;
+    const upcoming = new Image();
+    upcoming.fetchPriority = "low";
+    let paused = motion.matches;
+    let hovering = false;
+    let visible = !("IntersectionObserver" in window);
+    let timer;
     let current = 0;
+    function schedule() {
+      clearTimeout(timer);
+      const running = !paused && !hovering && visible && !document.hidden;
+      announcement.setAttribute("aria-live", running ? "off" : "polite");
+      if (!running) return;
+      upcoming.src = photoUrl(frames[(current + 1) % frames.length]);
+      timer = setTimeout(() => show(current + 1), 6000);
+    }
+    function setPaused(value) {
+      paused = value;
+      rotation.classList.toggle("paused", paused);
+      rotation.setAttribute("aria-label", paused ? "Play slideshow" : "Pause slideshow");
+      schedule();
+    }
     const pad = n => String(n).padStart(2, "0");
     function show(index) {
       const direction = Math.sign(index - current);
       current = (index + frames.length) % frames.length;
       const frame = frames[current];
-      const folder = encodeURIComponent(frame.album.folder || frame.slug);
+      spotlight.querySelector("[data-outgoing]")?.remove();
+      if (direction && !motion.matches && image.animate && image.naturalWidth) {
+        const previous = image.cloneNode();
+        previous.dataset.outgoing = "";
+        previous.alt = "";
+        image.after(previous);
+        previous.animate([{opacity:1}, {opacity:0}], {duration:360, easing:"ease-out"})
+          .onfinish = () => previous.remove();
+      }
       image.style.objectPosition = frame.position;
       image.alt = frame.alt;
-      image.src = `/albums/${folder}/${frame.file}.jpg`;
+      image.src = photoUrl(frame);
       image.hidden = false;
       const heading = document.getElementById("featureTitle");
-      if (direction && heading.animate && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      if (direction && heading.animate && !motion.matches) {
         heading.getAnimations().forEach(movement => movement.cancel());
         // Under-damped response to a single step. Only the title moves.
         const samples = Array.from({ length: 31 }, (_, step) => {
@@ -93,6 +125,7 @@
       document.getElementById("featureCaption").textContent = frame.caption;
       document.getElementById("featureLink").href = albumLink(frame.album);
       document.getElementById("featureIndex").textContent = `${pad(current + 1)} / ${pad(frames.length)}`;
+      schedule();
     }
 
     image.addEventListener("error", () => {
@@ -105,7 +138,33 @@
     nav.querySelectorAll("button").forEach(button => {
       button.addEventListener("click", () => show(current + Number(button.dataset.step)));
     });
-    nav.hidden = false;
+    rotation.addEventListener("click", () => {
+      hovering = false;
+      setPaused(!paused);
+    });
+    spotlight.addEventListener("pointerenter", event => {
+      if (event.pointerType === "mouse") {
+        hovering = true;
+        schedule();
+      }
+    });
+    spotlight.addEventListener("pointerleave", () => {
+      hovering = false;
+      schedule();
+    });
+    spotlight.addEventListener("focusin", event => {
+      if (event.target.matches(":focus-visible") && !spotlight.contains(event.relatedTarget)) setPaused(true);
+    });
+    motion.addEventListener("change", () => { if (motion.matches) setPaused(true); });
+    document.addEventListener("visibilitychange", schedule);
+    if ("IntersectionObserver" in window) {
+      new IntersectionObserver(([entry]) => {
+        visible = entry.intersectionRatio >= .25;
+        schedule();
+      }, {threshold:.25}).observe(spotlight);
+    }
+    nav.hidden = rotation.hidden = false;
+    setPaused(paused);
     show(0);
   }
 
