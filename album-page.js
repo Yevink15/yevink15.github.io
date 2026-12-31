@@ -30,6 +30,8 @@
   }
 
   if (!ev) {
+    document.querySelector(".album-actions").hidden = true;
+    document.querySelector(".album-pager").hidden = true;
     titleEl.textContent = "Album not found";
     categoryEl.textContent = "Missing album";
     descEl.textContent = "This gallery may have moved or the link may be incomplete.";
@@ -39,21 +41,22 @@
   }
 
   const folder = ev.folder || ev.slug;
+  document.body.dataset.slug = ev.slug || folder;
   const count = Number(ev.count || 0);
   const pad2 = (n) => String(n).padStart(2, "0");
-  const images = [];
-  const previews = [];
-  for (let i = 1; i <= count; i++) {
-    if ((ev.excludePhotos || []).includes(i)) continue;
-    images.push(`/albums/${folder}/${pad2(i)}.jpg`);
-    previews.push(`/albums/${folder}/thumbs/${pad2(i)}.jpg`);
-  }
+  // Public photo IDs are stable even when duplicate files leave gaps in an album.
+  const ids = Array.isArray(ev.photoIds)
+    ? ev.photoIds
+    : Array.from({ length: count }, (_, index) => pad2(index + 1))
+        .filter(id => !(ev.excludePhotos || []).includes(Number(id)));
+  const images = ids.map(id => `/albums/${folder}/${id}.jpg`);
+  const previews = ids.map(id => `/albums/${folder}/thumbs/${id}.jpg`);
 
   document.title = `${ev.title || folder} | YKCaptures`;
   const canonicalUrl = `https://ykcaptures.com/work/${encodeURIComponent(ev.slug || ev.folder)}/`;
   if (canonicalLink) canonicalLink.href = canonicalUrl;
   if (ogUrl) ogUrl.content = canonicalUrl;
-  if (params.has("slug") && !document.body.dataset.slug) {
+  if (params.has("slug") && location.pathname.endsWith("/album.html")) {
     history.replaceState(null, "", albumUrl(ev));
   }
   titleEl.textContent = ev.title || folder;
@@ -70,9 +73,24 @@
   const prevEl = document.getElementById("prevAlbum");
   const nextEl = document.getElementById("nextAlbum");
   prevEl.href = albumUrl(prev);
-  prevEl.textContent = `Previous: ${prev.title || prev.slug}`;
+  prevEl.innerHTML = "<span>← Previous album</span>";
+  prevEl.append(prev.title || prev.slug);
   nextEl.href = albumUrl(next);
-  nextEl.textContent = `Next: ${next.title || next.slug}`;
+  nextEl.innerHTML = "<span>Next album →</span>";
+  nextEl.append(next.title || next.slug);
+
+  let copyTimer;
+  copyBtn.addEventListener("click", async () => {
+    const status = document.getElementById("copyStatus");
+    clearTimeout(copyTimer);
+    try {
+      await navigator.clipboard.writeText(location.href);
+      status.textContent = "Link copied";
+    } catch {
+      status.textContent = "Copy the link from your address bar.";
+    }
+    copyTimer = setTimeout(() => { status.textContent = ""; }, 3000);
+  });
 
   if (!images.length) {
     gridEl.innerHTML = `<div class="section empty-state"><h2>No photos yet</h2><p>Please check back soon.</p></div>`;
@@ -81,20 +99,24 @@
 
   gridEl.innerHTML = images
     .map((src, idx) => `
-      <button class="photo" type="button" data-idx="${idx}" aria-label="Open photo ${idx + 1} of ${images.length}">
-        <img class="photo-preview" loading="lazy" decoding="async" src="${previews[idx]}" data-full-src="${src}" data-idx="${idx}" alt="${ev.title || folder} photo ${idx + 1}">
-      </button>
+      <div class="yk-select-card">
+        <button class="photo" type="button" data-idx="${idx}" aria-haspopup="dialog" aria-label="Open photo ${idx + 1} of ${images.length}">
+          <img class="photo-preview" loading="lazy" decoding="async" src="${previews[idx]}" data-full-src="${src}" data-idx="${idx}" alt="${ev.title || folder} photo ${idx + 1}">
+        </button>
+      </div>
     `)
     .join("");
 
   gridEl.querySelectorAll(".photo img").forEach((img) => {
     const markLoaded = () => {
-      if (img.naturalWidth > 0) img.classList.add("is-loaded");
+      if (!img.naturalWidth) return;
+      img.closest(".yk-select-card").style.setProperty("--ratio", img.naturalWidth / img.naturalHeight);
+      img.classList.add("is-loaded");
     };
     img.addEventListener("load", markLoaded, { once: true });
     img.addEventListener("error", () => {
-      img.closest(".photo")?.classList.add("is-broken");
       if (img.dataset.fullSrc && img.src !== new URL(img.dataset.fullSrc, location.href).href) {
+        img.onerror = () => img.closest(".photo").classList.add("is-broken");
         img.src = img.dataset.fullSrc;
       }
     }, { once: true });
@@ -108,7 +130,8 @@
   const prevBtn = document.getElementById("lbPrev");
   const nextBtn = document.getElementById("lbNext");
   let current = 0;
-  let touchStartX = 0;
+  const lbState = document.getElementById("lbState");
+  let touchStart = null;
   let returnFocusTo = null;
 
   function preload(index) {
@@ -118,40 +141,36 @@
   }
 
   function openAt(i) {
-    if (!lb.classList.contains("open")) {
-      returnFocusTo = document.activeElement;
-      document.querySelector("header")?.setAttribute("inert", "");
-      Array.from(document.querySelector("main")?.children || [])
-        .filter((element) => element !== lb)
-        .forEach((element) => element.setAttribute("inert", ""));
+    if (!lb.open) {
+      lb.showModal();
+      lb.classList.add("open");
+      document.body.classList.add("no-scroll");
     }
     current = (i + images.length) % images.length;
     lbImg.classList.remove("is-loaded");
-    lbImg.src = images[current];
+    lbState.textContent = "Loading photo…";
     lbImg.alt = `${ev.title || folder} photo ${current + 1}`;
-    const markLightboxLoaded = () => lbImg.classList.add("is-loaded");
-    lbImg.addEventListener("load", markLightboxLoaded, { once: true });
-    if (lbImg.complete && lbImg.naturalWidth > 0) markLightboxLoaded();
+    lbImg.onload = () => {
+      lbImg.classList.add("is-loaded");
+      lbState.textContent = "";
+    };
+    lbImg.onerror = () => {
+      lbState.textContent = "Unable to load photo. Close and reopen to retry.";
+    };
+    lbImg.src = images[current];
+    const status = lb.querySelector(".download-status");
+    if (status) status.textContent = "";
     lbCount.textContent = `${current + 1} / ${images.length}`;
-    lb.classList.add("open");
-    document.body.classList.add("no-scroll");
     preload(current + 1);
     preload(current - 1);
-    closeBtn.focus();
   }
 
-  function close() {
+  lb.addEventListener("close", () => {
     lb.classList.remove("open");
     document.body.classList.remove("no-scroll");
-    document.querySelector("header")?.removeAttribute("inert");
-    Array.from(document.querySelector("main")?.children || [])
-      .filter((element) => element !== lb)
-      .forEach((element) => element.removeAttribute("inert"));
-    if (returnFocusTo instanceof HTMLElement && returnFocusTo.isConnected) {
-      returnFocusTo.focus();
-    }
+    returnFocusTo?.focus({ preventScroll: true });
     returnFocusTo = null;
-  }
+  });
 
   function prevImage() {
     openAt(current - 1);
@@ -164,34 +183,33 @@
   gridEl.addEventListener("click", (e) => {
     const trigger = e.target.closest(".photo");
     if (!trigger) return;
+    returnFocusTo = trigger;
     openAt(Number(trigger.dataset.idx));
   });
 
-  closeBtn.addEventListener("click", close);
+  closeBtn.addEventListener("click", () => lb.close());
   prevBtn.addEventListener("click", prevImage);
   nextBtn.addEventListener("click", nextImage);
 
   lb.addEventListener("click", (e) => {
-    if (e.target === lb) close();
+    if (e.target === lb || e.target.classList.contains("lb-content")) lb.close();
   });
 
   lb.addEventListener("touchstart", (e) => {
-    touchStartX = e.changedTouches[0].clientX;
+    touchStart = e.touches.length === 1 ? e.touches[0] : null;
   }, { passive: true });
 
   lb.addEventListener("touchend", (e) => {
-    const diff = e.changedTouches[0].clientX - touchStartX;
-    if (Math.abs(diff) < 45) return;
+    if (!touchStart || e.touches.length) return;
+    const diff = e.changedTouches[0].clientX - touchStart.clientX;
+    const vert = e.changedTouches[0].clientY - touchStart.clientY;
+    touchStart = null;
+    if (Math.abs(diff) < 45 || Math.abs(diff) < Math.abs(vert)) return;
     diff > 0 ? prevImage() : nextImage();
   }, { passive: true });
 
   window.addEventListener("keydown", (e) => {
-    if (!lb.classList.contains("open")) return;
-    if (e.key === "Escape") {
-      e.preventDefault();
-      close();
-      return;
-    }
+    if (!lb.open) return;
     if (e.key === "ArrowLeft") {
       e.preventDefault();
       prevImage();
@@ -201,7 +219,7 @@
       nextImage();
     }
     if (e.key === "Tab") {
-      const controls = [closeBtn, prevBtn, nextBtn];
+      const controls = lb.querySelectorAll("button:enabled");
       const first = controls[0];
       const last = controls[controls.length - 1];
       if (e.shiftKey && (document.activeElement === first || !lb.contains(document.activeElement))) {
@@ -214,18 +232,5 @@
     }
   });
 
-  copyBtn.addEventListener("click", async () => {
-    try {
-      await navigator.clipboard.writeText(location.href);
-      copyBtn.textContent = "Copied";
-      setTimeout(() => { copyBtn.textContent = "Copy Album Link"; }, 1800);
-    } catch (err) {
-      copyBtn.textContent = "Copy unavailable";
-      setTimeout(() => { copyBtn.textContent = "Copy Album Link"; }, 1800);
-    }
-  });
 })();
-
-// Optional client photo selections.
-{ const script = document.createElement('script'); script.src = '/selections.js?v=2'; document.body.append(script); }
 

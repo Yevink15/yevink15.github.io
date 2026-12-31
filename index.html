@@ -32,7 +32,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,700;9..144,800&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=accessibility-1"/>
+  <link rel="stylesheet" href="/styles.css?v=16"/>
+  <link rel="stylesheet" href="/portfolio.css?v=16"/>
   <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png?v=3">
   <link rel="apple-touch-icon" sizes="180x180" href="assets/favicon-180.png?v=3">
 </head>
@@ -41,7 +42,7 @@
 <header class="nav">
   <div class="container nav-inner">
     <nav class="nav-left" aria-label="Main navigation">
-      <a class="brand" href="/">YKCaptures</a>
+      <a class="brand" aria-current="page" href="/">YKCaptures</a>
       <a class="navlink" href="/work/">Work</a>
       <a class="navlink" href="/about/">About</a>
       <a class="navlink" href="/contact/#inquiry">Contact</a>
@@ -64,41 +65,41 @@
   </div>
 </header>
 
-<main class="container" id="top">
-  <section class="hero hero-full">
-    <div class="hero-copy">
-      <p class="eyebrow">Esports / Sports / Live Events</p>
-      <h1 class="hero-title">Moments captured when it matters.</h1>
-      <p class="hero-sub">I'm Yevin, a photographer focused on collegiate esports, sports, campus culture, and live event coverage with quick-turnaround galleries.</p>
-      <div class="hero-cta">
-        <a class="btn btn-primary" href="/work/">View Work</a>
-        <a class="btn" href="/contact/#inquiry">Book Coverage</a>
+<main id="top">
+  <section class="spotlight" id="featuredGrid" aria-label="Selected work" aria-roledescription="carousel">
+    <img class="spotlight-photo" src="/albums/mason-day-2026/23.jpg" fetchpriority="high" alt="JT performs under the blue stage lights at Mason Day."/>
+    <div class="container spotlight-inner">
+      <div aria-live="polite" aria-atomic="true">
+        <p class="eyebrow" id="featureMeta">Concert &nbsp;/&nbsp; Apr 24, 2026</p>
+        <h1 id="featureTitle">Mason Day</h1>
+        <p id="featureCaption">JT and The Aces at George Mason University</p>
+      </div>
+      <div class="spotlight-actions">
+        <a class="btn btn-primary" id="featureLink" href="/work/mason-day-2026/" aria-labelledby="featureButton featureTitle">
+          <span id="featureButton">View album</span>
+          <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 19 19 5M5 5h14v14"/></svg>
+        </a>
+        <a class="btn" href="/contact/#inquiry">Book coverage</a>
+        <div class="spotlight-nav" hidden>
+          <span id="featureIndex" aria-hidden="true"></span>
+          <button type="button" aria-label="Previous featured album" data-step="-1">
+            <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M20 12H4m7-7-7 7 7 7"/></svg>
+          </button>
+          <button type="button" aria-label="Next featured album" data-step="1">
+            <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 12h16m-7-7 7 7-7 7"/></svg>
+          </button>
+        </div>
       </div>
     </div>
-    <div class="hero-frame">
-      <img src="albums/apac-night-market-2026/thumbs/cover.jpg" alt="" decoding="async">
-      <span class="hero-label">Latest Gallery</span>
-    </div>
   </section>
 
-  <section class="section-intro" aria-labelledby="featuredTitle">
-    <div>
-      <p class="eyebrow">Featured Work</p>
-      <h2 id="featuredTitle">A closer look at the work.</h2>
-    </div>
-    <p>A few favorite frames and galleries that capture the energy, atmosphere, and moments behind the work.</p>
-  </section>
-
-  <section class="grid featured-grid" id="featuredGrid" aria-label="Featured albums"></section>
-
-  <section class="controls-panel" id="work" aria-labelledby="workTitle">
-    <div>
-      <p class="eyebrow">Archive</p>
-      <h2 id="workTitle">Browse every album.</h2>
-      <p class="muted" id="resultCount">Loading albums</p>
+  <section class="container archive" id="work" aria-labelledby="workTitle">
+    <div class="archive-title">
+      <h2 id="workTitle">Photo archive</h2>
+      <p class="muted" id="resultCount" role="status"></p>
     </div>
 
-    <div class="controls" role="search" aria-label="Search albums by category or keyword">
+    <div hidden class="controls" role="search" aria-label="Search albums by category or keyword">
       <div class="pills" role="group" aria-label="Filter albums by category">
         <button class="pill active" data-filter="all" type="button" aria-pressed="true">All</button>
         <button class="pill" data-filter="esports" type="button" aria-pressed="false">Esports</button>
@@ -108,16 +109,12 @@
       </div>
       <label class="search-wrap">
         <span class="sr-only">Search albums</span>
-        <input id="search" class="search" placeholder="Search event, place, or category..." autocomplete="off" />
+        <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/></svg>
+        <input id="search" class="search" type="search" placeholder="Search albums or places" autocomplete="off" />
       </label>
     </div>
-  </section>
-
-  <section class="grid" id="grid" aria-live="polite"></section>
+    <div class="grid" id="grid"></div>
   <noscript>
-    <section class="section" aria-labelledby="staticAlbumsTitle">
-      <h2 id="staticAlbumsTitle">Browse albums</h2>
-      <p>Album links remain available when JavaScript is disabled.</p>
       <ul>
       <li><a href="/work/gmu-esports-award-ceremony-2026/">GMU Esports Award Ceremony 2026</a> <span>(2026-05-04)</span></li>
       <li><a href="/work/gmu-vsa-cs-2026/">GMU VSA Culture Show 2026</a> <span>(2026-04-25)</span></li>
@@ -136,29 +133,26 @@
       <li><a href="/work/dc-x-lantern-festival/">DC X Lantern Festival</a> <span>(2025-03-30)</span></li>
       <li><a href="/work/philly-lan-edited/">Philly LAN</a> <span>(2025-02-23)</span></li>
       </ul>
-    </section>
   </noscript>
-
-
-  <section class="booking-strip">
-    <div>
-      <p class="eyebrow">Need Coverage?</p>
-      <h2>Available for tournaments, sports, student orgs, and live events.</h2>
-    </div>
-    <a class="btn btn-primary" href="/contact/#inquiry">Start a Booking</a>
   </section>
 
+  <section class="container availability">
+    <div>
+      <p class="eyebrow">Photography by Yevin Kariyawasam</p>
+      <h2>Planning an event?</h2>
+      <p>I shoot tournaments, sports, concerts and campus events.</p>
+    </div>
+    <a class="btn btn-primary" href="/contact/#inquiry">Book coverage</a>
+  </section>
 </main>
 
 <footer class="footer container">
-  &copy; <span id="year"></span> YKCaptures / Built for fast galleries and loud moments.
+  <span>&copy; <span id="year"></span> YKCaptures</span>
+  <a href="/privacy/">Privacy</a>
 </footer>
 
-<script src="data.js"></script>
-<script src="app.js?v=accessibility-1"></script>
-<script>
-document.getElementById("year").textContent = new Date().getFullYear();
-</script>
+<script src="/data.js?v=16"></script>
+<script src="/app.js?v=16"></script>
 
 </body>
 </html>

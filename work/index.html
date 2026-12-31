@@ -24,7 +24,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,700;9..144,800&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/styles.css?v=visual-previews-4"/>
+  <link rel="stylesheet" href="/styles.css?v=16"/>
+  <link rel="stylesheet" href="/portfolio.css?v=16"/>
   <link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32.png?v=3">
   <link rel="apple-touch-icon" sizes="180x180" href="/assets/favicon-180.png?v=3">
 </head>
@@ -32,43 +33,53 @@
 
 <header class="nav">
   <div class="container nav-inner">
-    <div class="nav-left">
+    <nav class="nav-left" aria-label="Main navigation">
       <a class="brand" href="/">YKCaptures</a>
-      <a class="navlink" href="/work/">Work</a>
+      <a class="navlink" href="/work/" aria-current="page">Work</a>
       <a class="navlink" href="/about/">About</a>
       <a class="navlink" href="/contact/#inquiry">Contact</a>
+    </nav>
+
+    <div class="nav-right" role="group" aria-label="Social media and contact links">
+      <a class="icon-link" href="https://instagram.com/Yevin_K" target="_blank" rel="noopener noreferrer" aria-label="Instagram">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M7.75 2C4.57 2 2 4.57 2 7.75v8.5C2 19.43 4.57 22 7.75 22h8.5C19.43 22 22 19.43 22 16.25v-8.5C22 4.57 19.43 2 16.25 2h-8.5zm0 2h8.5A3.75 3.75 0 0 1 20 7.75v8.5A3.75 3.75 0 0 1 16.25 20h-8.5A3.75 3.75 0 0 1 4 16.25v-8.5A3.75 3.75 0 0 1 7.75 4zm4.25 3a5 5 0 1 0 0 10 5 5 0 0 0 0-10zm0 2a3 3 0 1 1 0 6 3 3 0 0 1 0-6zm4.5-.88a1.12 1.12 0 1 0 0 2.24 1.12 1.12 0 0 0 0-2.24z"/></svg>
+      </a>
+      <a class="icon-link" href="https://x.com/Yevin_k" target="_blank" rel="noopener noreferrer" aria-label="X">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M18.244 2H21l-6.54 7.47L22 22h-6.828l-5.34-6.987L3.9 22H1.14l7.005-8.01L2 2h6.914l4.86 6.406L18.244 2zm-1.2 18h1.9L7.05 4h-2L17.044 20z"/></svg>
+      </a>
+      <a class="icon-link" href="https://www.linkedin.com/in/yevink/" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M4.98 3.5C4.98 4.88 3.87 6 2.49 6S0 4.88 0 3.5 1.11 1 2.49 1s2.49 1.12 2.49 2.5zM.5 8h4V24h-4V8zm7.5 0h3.8v2.2h.05c.53-1 1.82-2.2 3.75-2.2 4 0 4.75 2.63 4.75 6.05V24h-4v-8.5c0-2.03-.04-4.65-2.83-4.65-2.83 0-3.27 2.2-3.27 4.5V24h-4V8z"/></svg>
+      </a>
+      <a class="icon-link" href="mailto:YevinKariyawasam@gmail.com" aria-label="Email Yevin (opens your email app)">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M20 4H4C2.9 4 2 4.9 2 6v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5L4 8V6l8 5 8-5v2z"/></svg>
+      </a>
     </div>
   </div>
 </header>
 
-<main class="container page-shell">
-  <section class="controls-panel" id="work" aria-labelledby="workTitle">
-    <div>
-      <p class="eyebrow">Archive</p>
-      <h1 id="workTitle">Browse every album.</h1>
-      <p class="muted" id="resultCount">Loading albums</p>
+<main id="top">
+  <section class="container archive" id="work" aria-labelledby="workTitle">
+    <div class="archive-title">
+      <h1 id="workTitle">Photo archive</h1>
+      <p class="muted" id="resultCount" role="status"></p>
     </div>
 
-    <div class="controls">
-      <div class="pills" aria-label="Filter albums by category">
-        <button class="pill active" data-filter="all" type="button">All</button>
-        <button class="pill" data-filter="esports" type="button">Esports</button>
-        <button class="pill" data-filter="sports" type="button">Sports</button>
-        <button class="pill" data-filter="events" type="button">Events</button>
-        <button class="pill" data-filter="travel" type="button">Travel</button>
+    <div hidden class="controls" role="search" aria-label="Search albums by category or keyword">
+      <div class="pills" role="group" aria-label="Filter albums by category">
+        <button class="pill active" data-filter="all" type="button" aria-pressed="true">All</button>
+        <button class="pill" data-filter="esports" type="button" aria-pressed="false">Esports</button>
+        <button class="pill" data-filter="sports" type="button" aria-pressed="false">Sports</button>
+        <button class="pill" data-filter="events" type="button" aria-pressed="false">Events</button>
+        <button class="pill" data-filter="travel" type="button" aria-pressed="false">Travel</button>
       </div>
       <label class="search-wrap">
         <span class="sr-only">Search albums</span>
-        <input id="search" class="search" placeholder="Search event, place, or category..." autocomplete="off" />
+        <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/></svg>
+        <input id="search" class="search" type="search" placeholder="Search albums or places" autocomplete="off" />
       </label>
     </div>
-  </section>
-
-  <section class="grid" id="grid" aria-live="polite"></section>
+    <div class="grid" id="grid"></div>
   <noscript>
-    <section class="section" aria-labelledby="staticAlbumsTitle">
-      <h2 id="staticAlbumsTitle">Browse albums</h2>
-      <p>Album links remain available when JavaScript is disabled.</p>
       <ul>
       <li><a href="/work/gmu-esports-award-ceremony-2026/">GMU Esports Award Ceremony 2026</a> <span>(2026-05-04)</span></li>
       <li><a href="/work/gmu-vsa-cs-2026/">GMU VSA Culture Show 2026</a> <span>(2026-04-25)</span></li>
@@ -87,13 +98,26 @@
       <li><a href="/work/dc-x-lantern-festival/">DC X Lantern Festival</a> <span>(2025-03-30)</span></li>
       <li><a href="/work/philly-lan-edited/">Philly LAN</a> <span>(2025-02-23)</span></li>
       </ul>
-    </section>
   </noscript>
+  </section>
 
+  <section class="container availability">
+    <div>
+      <p class="eyebrow">Photography by Yevin Kariyawasam</p>
+      <h2>Planning an event?</h2>
+      <p>I shoot tournaments, sports, concerts and campus events.</p>
+    </div>
+    <a class="btn btn-primary" href="/contact/#inquiry">Book coverage</a>
+  </section>
 </main>
 
-<script src="/data.js"></script>
-<script src="/app.js?v=visual-previews-4"></script>
+<footer class="footer container">
+  <span>&copy; <span id="year"></span> YKCaptures</span>
+  <a href="/privacy/">Privacy</a>
+</footer>
+
+<script src="/data.js?v=16"></script>
+<script src="/app.js?v=16"></script>
 
 </body>
 </html>

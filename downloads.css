@@ -1,8 +1,249 @@
-.photo-downloads{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;padding:12px;color:#fff}.photo-downloads button,.original-unlock button{padding:10px 16px;border:1px solid #777;border-radius:8px;background:#17191d;color:#fff;cursor:pointer}.photo-downloads button:disabled{opacity:.5;cursor:default}.download-status{flex-basis:100%;font-size:13px;margin:0;text-align:center}.original-unlock{background:#17191d;color:#fff;border:1px solid #777;border-radius:12px;max-width:min(420px,90vw);padding:24px}.original-unlock::backdrop{background:#000b}.original-unlock input{display:block;width:100%;box-sizing:border-box;margin:10px 0;padding:12px;background:#fff;color:#111}.original-unlock form>div{display:flex;justify-content:flex-end;gap:10px}.lb-content{max-height:94vh;overflow:auto}
+/* Album-only overrides for the shared site styles. */
+.album-shell [hidden], .album-shell dialog:not([open]) { display:none !important }
+.album-shell { padding-block:var(--space-3) var(--space-8) }
+.album-shell svg {
+  width:20px; height:20px; fill:none; stroke:currentColor;
+  stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; flex:none;
+}
+.album-links, .album-details, .album-links a {
+  display:flex; align-items:center; gap:var(--space-2); flex-wrap:wrap;
+}
+.album-links { justify-content:space-between }
+.album-links a {
+  min-height:44px; text-decoration:none; color:var(--muted);
+  font-size:.875rem; margin:0; font-weight:600;
+}
+.album-links a:is(:hover,:focus-visible), .album-links span { color:var(--gold) }
+.album-links span { font-size:1.2em }
+.album-shell .album-hero {
+  display:block; padding:var(--space-5) 0 var(--space-6);
+  border:0; border-radius:0; background:none; box-shadow:none; backdrop-filter:none;
+}
+.album-details { gap:var(--space-2) var(--space-4); margin-bottom:var(--space-3) }
+.album-details .eyebrow { margin:0 }
+.album-details .album-meta { margin:0; gap:var(--space-1) var(--space-4) }
+.album-details .album-meta span {
+  display:flex; align-items:center; padding:0; border:none;
+  color:var(--muted); font-weight:500; font-size:.875rem; background:none;
+}
+.album-meta span + span::before {
+  content:""; height:4px; width:4px; margin-right:var(--space-4);
+  border-radius:50%; background:var(--muted);
+}
+.album-shell h1 {
+  max-width:100%; font-size:clamp(2.15rem,5vw,4.75rem); line-height:1.04;
+  text-wrap:balance; overflow-wrap:anywhere;
+}
+.album-shell .album-desc {
+  margin-top:var(--space-3); max-width:76ch; font-size:1rem;
+  text-wrap:pretty; line-height:1.55;
+}
 
-.album-download-picker{position:relative}.album-download-choices:not([hidden]){display:flex;flex-direction:column;gap:10px;padding:14px;background:#141923;border:1px solid #465063;border-radius:12px;margin-top:10px;max-width:320px}.album-download-status{font-size:13px;margin:0;color:#ccd4e0}.album-download-choices button:disabled{opacity:.6;cursor:wait}
+/* Keep review and downloads within reach throughout a long album. */
+.album-shell .album-actions {
+  width:100%; position:sticky; top:var(--nav-height); z-index:5;
+  display:flex; align-items:center; flex-flow:row wrap; gap:var(--space-2);
+  padding-block:var(--space-3); border-top:1px solid var(--line); background:var(--bg);
+}
+.album-shell .btn { font-size:.9rem; gap:var(--space-2); min-height:44px; text-align:center }
+#yk-count { margin-right:auto; padding-inline:var(--space-2); background:none; border-color:transparent }
+#yk-count:hover { color:var(--gold) }
+#yk-count strong { color:var(--gold); font-variant-numeric:tabular-nums }
+#yk-count.has-favorites svg { color:var(--gold); fill:currentColor }
+#copyStatus:not(:empty), .album-download-choices {
+  position:absolute; top:100%; right:0; padding:var(--space-4);
+  border:1px solid var(--line); border-radius:var(--radius-sm);
+  background:var(--bg-2); box-shadow:var(--shadow);
+  font-size:.875rem; color:var(--ink);
+}
+.album-download-picker { display:flex }
+.album-actions .album-download-picker > button[aria-expanded=true] {
+  background:var(--ink); color:var(--bg);
+}
+.album-download-choices {
+  display:grid; gap:var(--space-3); width:min(100%,300px);
+  max-height:calc(100dvh - var(--nav-height) - 88px); overflow:auto;
+  overscroll-behavior:contain;
+}
+.album-download-choices button:disabled { opacity:.65; cursor:wait }
+.album-download-status { margin:0; line-height:1.45 }
+.album-download-status:empty, .download-status:empty, #yk-result:empty { display:none }
 
-/* Match the three album action buttons, including the download menu trigger. */
-.album-actions>.btn,.album-actions>.album-download-picker{width:224px;max-width:100%}
-.album-actions>.btn,.album-download-picker>button{box-sizing:border-box;height:46px;min-height:46px;text-align:center}
-.album-download-picker>button{width:100%}
+/* Each loaded image contributes its natural width for a common row height.
+   The width cap keeps a lone image at the end from filling the viewport. */
+.album-shell .photos {
+  --unit:20%; --cap:39%;
+  display:flex; flex-wrap:wrap; gap:var(--space-3); margin:0; columns:auto;
+}
+.yk-select-card {
+  --ratio:1.5;
+  flex:var(--ratio) 1 calc(var(--unit) * var(--ratio));
+  aspect-ratio:var(--ratio); min-width:0; max-width:min(100%,calc(var(--cap) * var(--ratio)));
+  position:relative; scroll-margin-block-start:88px;
+}
+.album-shell .photo {
+  position:absolute; inset:0; width:100%; height:100%; margin:0;
+  border-radius:var(--radius-sm); box-shadow:none; background:var(--bg-2);
+  scroll-margin-block-start:88px;
+}
+.album-shell .photo img { height:100%; object-fit:cover; border-radius:0 }
+.album-shell .photo.is-broken { min-height:0 }
+.photo.is-broken::before {
+  content:"Preview unavailable"; position:absolute; inset:0;
+  display:grid; place-items:center; padding:var(--space-2); color:var(--muted);
+}
+.yk-pick {
+  position:absolute; right:var(--space-1); top:var(--space-1);
+  display:grid; place-items:center; width:44px; height:44px; border:none;
+  cursor:pointer; background:transparent; color:white; border-radius:50%;
+  scroll-margin-block-start:88px;
+}
+.yk-pick::before {
+  content:""; position:absolute; inset:4px; background:rgba(8,11,18,.72); border-radius:50%;
+}
+.yk-pick svg { position:relative; width:18px; height:18px }
+.yk-pick:hover::before { background:var(--bg) }
+.yk-pick[aria-pressed=true]::before { background:var(--gold) }
+.yk-pick[aria-pressed=true] svg { fill:var(--bg); color:var(--bg) }
+.album-shell .album-pager { margin-top:var(--space-7); gap:var(--space-6) }
+.album-shell .pager-card {
+  padding:var(--space-5) 0; border-radius:0; background:none;
+  border-width:1px 0 0; overflow-wrap:anywhere; scroll-margin-block-start:88px;
+}
+.pager-card span { display:block; color:var(--gold); margin-bottom:var(--space-2); font-size:.875rem }
+#nextAlbum { text-align:right }
+
+/* Native dialogs keep the underlying gallery out of the tab order. */
+.album-shell dialog::backdrop { background:rgba(4,6,10,.87) }
+.yk-selections {
+  width:min(520px,94vw); max-width:none; max-height:90dvh; overscroll-behavior:contain;
+  background:var(--bg-2); color:var(--ink); padding:clamp(16px,4vw,32px);
+  border:1px solid var(--line); border-radius:var(--radius);
+}
+.yk-heading { display:flex; align-items:center; justify-content:space-between; gap:var(--space-2) }
+.yk-heading h2 { font-size:clamp(1.6rem,4vw,2.25rem); text-wrap:balance }
+.yk-heading .btn { width:44px; flex:none; font-size:1.5rem; padding:0 }
+.yk-selections p { font-size:.92rem; line-height:1.55; color:var(--muted) }
+.yk-review {
+  display:grid; grid-template-columns:repeat(auto-fill,minmax(68px,1fr)); gap:var(--space-2);
+  max-height:24dvh; overflow:auto; margin-bottom:var(--space-5);
+}
+.yk-review button {
+  position:relative; border:0; padding:0; border-radius:var(--space-2);
+  overflow:hidden; aspect-ratio:1; background:var(--bg); color:white; cursor:pointer;
+}
+.yk-review button:focus-visible { outline-offset:-3px }
+.yk-review button::after {
+  content:"×"; position:absolute; top:0; right:0; width:24px;
+  font-size:18px; line-height:24px; border-radius:0 0 0 8px; background:var(--bg);
+}
+.yk-review img { width:100%; height:100%; object-fit:cover }
+.yk-selections label { font-size:.875rem; font-weight:600 }
+.yk-selections input:not([type=hidden]), .yk-selections textarea {
+  display:block; width:100%; background:var(--bg); color:var(--ink);
+  padding:var(--space-3); margin:var(--space-2) 0 var(--space-4);
+  font:400 1rem var(--font-copy); border:1px solid var(--line); border-radius:var(--radius-sm);
+}
+.yk-selections textarea { resize:vertical }
+
+.album-shell .lightbox[open] {
+  --bar:60px;
+  margin:0; padding:0; width:100%; height:100%; height:100dvh;
+  max-width:none; max-height:none; border:none; background:#04060a;
+  display:block; color:var(--ink); overscroll-behavior:contain;
+}
+.lightbox .lb-content {
+  height:100%; min-height:260px; width:100%;
+  grid-template-rows:var(--bar) minmax(70px,1fr) auto; gap:var(--space-2);
+  padding:env(safe-area-inset-top) max(76px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom));
+}
+.lightbox .lb-count { font-variant-numeric:tabular-nums; grid-area:1/1; color:var(--ink) }
+.lightbox .lb-img {
+  grid-area:2/1; max-width:100%; max-height:100%; min-height:0; min-width:0;
+  border-radius:var(--space-2); box-shadow:none;
+}
+#lbState { grid-area:2/1; text-align:center; margin:var(--space-3); font-size:.94rem }
+.lightbox :is(.lb-arrow,.lb-close) {
+  display:grid; place-items:center; padding:0; width:44px; height:44px;
+  top:calc(50% - 22px); bottom:auto;
+}
+.lightbox :is(.lb-arrow,.lb-close):hover { background:var(--soft); color:var(--gold) }
+.lightbox .lb-close { top:calc(env(safe-area-inset-top) + 8px); right:max(16px,env(safe-area-inset-right)) }
+.lightbox .lb-arrow.left { left:max(16px,env(safe-area-inset-left)) }
+.lightbox .lb-arrow.right { right:max(16px,env(safe-area-inset-right)) }
+.photo-downloads {
+  grid-area:3/1; display:flex; justify-content:center; gap:var(--space-2);
+  flex-wrap:wrap; padding-block-start:var(--space-2);
+}
+.photo-downloads button {
+  min-height:44px; padding:var(--space-2) var(--space-4); border:1px solid var(--line);
+  border-radius:999px; background:var(--bg-2); color:var(--ink);
+  font:600 .875rem var(--font-copy); cursor:pointer;
+}
+.photo-downloads button:first-child { background:var(--gold); color:var(--bg) }
+.photo-downloads button:hover { border-color:var(--ink) }
+.photo-downloads button:disabled { opacity:.6; cursor:default }
+.download-status { flex-basis:100%; margin:0; font-size:.875rem; text-align:center }
+
+@media(max-width:900px) {
+  .album-shell .photos { --unit:27%; --cap:56%; gap:var(--space-2) }
+}
+@media(max-width:640px) {
+  .album-shell .album-hero { padding:var(--space-3) 0 var(--space-4) }
+  .album-links a { font-size:.8125rem; gap:var(--space-1) }
+  .album-details {
+    display:grid; grid-template-columns:auto 1fr; gap:var(--space-1) var(--space-2);
+  }
+  .album-details .album-meta { display:contents }
+  .album-details .album-meta span { font-size:.8125rem }
+  .album-meta span + span::before { margin-right:var(--space-2) }
+  .album-meta span:last-child { grid-area:1/2; justify-self:end }
+  .album-meta span:last-child::before { content:none }
+  .album-shell .album-desc { font-size:.94rem }
+  .album-shell .album-actions { padding-block:var(--space-2); gap:var(--space-1) }
+  .album-actions .btn { padding:var(--space-2) var(--space-3); font-size:.8125rem; gap:var(--space-1) }
+  #yk-count { padding-inline:0 }
+  #copyLink { width:44px; padding:0 }
+  #copyLink span, .album-long-label { display:none }
+  .album-shell .photos { --unit:39%; --cap:80%; gap:var(--space-1) }
+  .album-shell .photo { border-radius:var(--space-2) }
+  .yk-pick { top:0; right:0 }
+  .yk-pick::before { inset:6px }
+  .yk-pick svg { width:16px; height:16px }
+  .lightbox .lb-content { padding-inline:var(--space-2) }
+  .lightbox .lb-arrow { top:calc(env(safe-area-inset-top) + 8px) }
+  .lightbox .lb-arrow.left { left:var(--space-2) }
+  .lightbox .lb-arrow.right { left:60px; right:auto }
+  .lightbox .lb-close { right:var(--space-2) }
+  .photo-downloads { width:100% }
+  .photo-downloads button { font-size:.8125rem; flex:1; padding:var(--space-2) }
+}
+@media(max-width:360px) {
+  .album-links a { font-size:.75rem }
+  .album-actions .btn { padding-inline:var(--space-2) }
+  .album-actions .album-download-picker > button svg { display:none }
+  .lightbox .lb-count { padding-left:40px }
+}
+@media(max-height:720px) {
+  .yk-selections { max-height:96dvh; padding:var(--space-4) }
+  .yk-selections p { margin-block:var(--space-2); line-height:1.4 }
+  .yk-review { margin-bottom:var(--space-3) }
+  .yk-selections input:not([type=hidden]), .yk-selections textarea {
+    margin:var(--space-1) 0 var(--space-3);
+  }
+}
+@media(max-height:420px) {
+  .album-shell .album-actions { position:relative; top:0 }
+  .lightbox .lb-content { gap:0 }
+  .photo-downloads { padding-block-start:var(--space-1) }
+}
+@media(prefers-reduced-motion:reduce) {
+  .album-shell :is(.photo img,.pager-card,.btn,.lb-img) { transform:none; transition:none }
+}
+
+@media(prefers-reduced-motion:no-preference) {
+  .yk-pick svg { transition:transform var(--enter) var(--settle) }
+  .yk-pick:active svg { transform:scale(.8); transition-duration:var(--press) }
+  .yk-pick[aria-pressed=true] svg { animation:favorite-settle 290ms var(--ease-out) }
+  @keyframes favorite-settle { from { transform:scale(.82) } 55% { transform:scale(1.12) } to { transform:scale(1) } }
+}
