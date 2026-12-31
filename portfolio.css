@@ -1,69 +1,72 @@
-/* Selected work. The photograph fills the viewport width and keeps its own focal point. */
+/* Personal introduction and selected work */
+.hero-full {
+  display:grid;
+  grid-template-columns:minmax(0,1.06fr) minmax(360px,.94fr);
+  gap:clamp(28px,4vw,64px);
+  align-items:center;
+  padding-block:clamp(28px,3.5vw,56px) var(--space-2);
+}
+.hero-copy .eyebrow {margin-bottom:var(--space-5)}
+#introTitle {
+  font-size:clamp(3.5rem,6.7vw,5.75rem);
+  text-wrap:balance;
+  max-width:12ch;
+}
+.hero-sub {
+  color:var(--muted);
+  font-size:clamp(1rem,1.45vw,1.25rem);
+  line-height:1.55;
+  max-width:50ch;
+  margin:var(--space-6) 0 0;
+}
+.hero-copy .hero-cta {justify-content:flex-start}
 .spotlight {
   position:relative;
   isolation:isolate;
-  background:var(--bg);
+  border-radius:var(--radius);
+  overflow:hidden;
+  background:var(--bg-2);
 }
-.spotlight-photo,
-.spotlight::after {
+.spotlight-photo, .spotlight::after {
   position:absolute;
   z-index:-1;
   inset:0;
   width:100%;
   height:100%;
   object-fit:cover;
-  object-position:59% 28%;
+  object-position:56% 50%;
 }
+.spotlight-photo {height:92%;mask-image:linear-gradient(black 80%,transparent)}
 .spotlight::after {
   content:"";
   background:
-    linear-gradient(0deg,rgba(4,4,6,.84),transparent 60%),
-    linear-gradient(42deg,rgba(4,4,6,.84),transparent 59%);
+    linear-gradient(0deg,rgba(4,4,6,.96),rgba(4,4,6,.64) 23%,transparent 51%),
+    linear-gradient(45deg,rgba(4,4,6,.86),transparent 54%);
 }
 .spotlight-inner {
-  min-height:clamp(480px,min(48vw,72svh),800px);
-  padding-block:var(--space-8) clamp(36px,4.5vw,72px);
   display:flex;
   flex-direction:column;
   justify-content:flex-end;
+  min-height:clamp(510px,47vw,648px);
+  padding:clamp(18px,2.2vw,32px);
+  padding-top:250px;
 }
-#featureMeta {
-  display:flex;
-  gap:var(--space-3);
-  align-items:center;
-  white-space:pre-wrap;
-}
-#featureMeta::before {
-  content:"";
-  width:36px;
-  height:2px;
-  background:currentColor;
-}
-#featureTitle {
-  letter-spacing:-.016em;
-  font-size:clamp(3rem,7.4vw,7rem);
-  line-height:1.06;
-  text-wrap:balance;
-}
-#featureCaption {
-  font-size:clamp(1rem,1.45vw,1.25rem);
-  line-height:1.45;
-  margin:var(--space-3) 0 var(--space-6);
-  text-wrap:balance;
-}
+#featureMeta {font-size:.6875rem;letter-spacing:.12em;margin-bottom:var(--space-2)}
+#featureTitle {font-size:clamp(2.35rem,4vw,3.75rem);line-height:1.06}
+#featureCaption {font-size:1rem;line-height:1.4;margin:var(--space-2) 0 var(--space-5)}
 .spotlight-actions, .spotlight-nav:not([hidden]) {
   display:flex;
   flex-wrap:wrap;
-  gap:var(--space-3);
+  gap:var(--space-2);
   align-items:center;
 }
-.spotlight-actions a {gap:var(--space-3)}
-.spotlight-actions .btn:not(.btn-primary), .spotlight-nav button {
+.spotlight-actions a {gap:var(--space-2);padding-inline:var(--space-4)}
+.spotlight-nav {margin-left:auto}
+.spotlight-nav button {
   border:1px solid rgba(255,255,255,.46);
   background:rgba(0,0,0,.28);
   color:var(--ink);
 }
-.spotlight-nav {margin-left:auto}
 #featureIndex {
   margin-right:var(--space-2);
   font-size:.875rem;
@@ -79,8 +82,7 @@
   height:48px;
   cursor:pointer;
 }
-.spotlight-nav button:is(:hover,:focus-visible),
-.spotlight-actions .btn:not(.btn-primary):is(:hover,:focus-visible) {
+.spotlight-nav button:is(:hover,:focus-visible) {
   color:var(--bg);
   background:var(--ink);
 }
@@ -231,22 +233,22 @@
   .controls:not([hidden]) {align-items:flex-start;flex-direction:column;gap:var(--space-4)}
   .search-wrap {width:100%}
 }
+@media (min-width:801px) and (max-width:1024px) {
+  #featureIndex {display:none}
+}
+@media (max-width:800px) {
+  .hero-full {grid-template-columns:minmax(0,1fr)}
+  #introTitle {font-size:clamp(2.55rem,10.7vw,4rem);max-width:15ch}
+  .hero-sub {margin-top:var(--space-4)}
+  .hero-copy .hero-cta {margin-top:var(--space-5)}
+}
 @media (max-width:640px) {
-  .spotlight-inner {
-    min-height:clamp(510px,66svh,640px);
-    padding-block:clamp(220px,28svh,285px) var(--space-6);
-  }
-  .spotlight-photo {max-height:640px}
-  .spotlight::after {
-    background:linear-gradient(180deg,transparent 21%,rgba(4,4,6,.68) min(55%,310px),rgba(4,4,6,.91));
-  }
-  #featureTitle {font-size:clamp(2.6rem,12.5vw,4.25rem)}
-  #featureCaption {margin-block:var(--space-2) var(--space-5)}
-  .spotlight-actions {gap:var(--space-2)}
-  .spotlight-actions .btn {font-size:.9375rem;padding-inline:var(--space-4);gap:var(--space-2)}
-  .spotlight-nav:not([hidden]) {margin-top:var(--space-2);width:100%;gap:var(--space-2)}
+  .hero-copy .eyebrow {font-size:.6875rem;letter-spacing:.12em;margin-bottom:var(--space-3)}
+  .hero-copy .hero-cta {gap:var(--space-2)}
+  .hero-copy .btn,.spotlight-actions .btn {font-size:.9375rem;padding-inline:var(--space-3)}
+  .spotlight-inner {padding:230px var(--space-4) var(--space-4);min-height:460px}
   .spotlight-nav button {width:44px;height:44px}
-  #featureIndex {margin-right:auto}
+  #featureIndex {display:none}
   .archive-title {gap:var(--space-2) var(--space-3)}
   #resultCount {font-size:.875rem}
   .pills {justify-content:space-between;width:100%;gap:var(--space-1)}
@@ -266,5 +268,5 @@
 @media (max-width:355px) {
   .archive h1 {font-size:1.95rem}
   .pill {font-size:.8125rem;padding-inline:var(--space-1)}
-  .spotlight-actions .btn {padding-inline:var(--space-3);font-size:.875rem}
+  .hero-copy .btn,.spotlight-actions .btn {padding-inline:var(--space-3);font-size:.875rem}
 }

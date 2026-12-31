@@ -2,6 +2,8 @@
 
 Build the experience around the photographs. Visitors should be able to find an event, view a frame, save favorites and see which downloads require a password. Booking and contact stay available alongside browsing.
 
+Keep Yevin's headline, personal introduction, View Work and Book Coverage on the homepage. The featured photograph sits alongside the introduction on desktop and follows it on small screens. Keep the initial image, album link and caption in index.html in sync with the first frame in app.js.
+
 ## Visual language
 
 - [styles.css](styles.css) owns color, spacing, type, navigation and motion. Use warm cream on ink, gold for the brand dot, current location and primary action, and cyan for keyboard focus. Keep the original image colors. Use contrast behind overlaid text only when required.

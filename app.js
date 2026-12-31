@@ -37,10 +37,10 @@
     if (!spotlight) return;
     const frames = [
       {
-        slug: "mason-day-2026", file: "23", position: "59% 28%",
-        title: "Mason Day", type: "Concert",
-        caption: "JT and The Aces at George Mason University",
-        alt: "JT performs under the blue stage lights at Mason Day."
+        slug: "apac-night-market-2026", file: "123", position: "56% 50%",
+        title: "Bixby", type: "Concert",
+        caption: "APAC Night Market at GMU",
+        alt: "Bixby sings into a microphone under amber stage lights."
       },
       {
         slug: "mizzou-lan", file: "44", position: "49% 35%",

@@ -33,7 +33,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,700;9..144,800&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/styles.css?v=16"/>
-  <link rel="stylesheet" href="/portfolio.css?v=16"/>
+  <link rel="stylesheet" href="/portfolio.css?v=16.1"/>
   <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png?v=3">
   <link rel="apple-touch-icon" sizes="180x180" href="assets/favicon-180.png?v=3">
 </head>
@@ -66,32 +66,42 @@
 </header>
 
 <main id="top">
-  <section class="spotlight" id="featuredGrid" aria-label="Selected work" aria-roledescription="carousel">
-    <img class="spotlight-photo" src="/albums/mason-day-2026/23.jpg" fetchpriority="high" alt="JT performs under the blue stage lights at Mason Day."/>
-    <div class="container spotlight-inner">
-      <div aria-live="polite" aria-atomic="true">
-        <p class="eyebrow" id="featureMeta">Concert &nbsp;/&nbsp; Apr 24, 2026</p>
-        <h1 id="featureTitle">Mason Day</h1>
-        <p id="featureCaption">JT and The Aces at George Mason University</p>
+  <div class="container hero-full">
+    <section class="hero-copy" aria-labelledby="introTitle">
+      <p class="eyebrow">Esports / Sports / Live Events</p>
+      <h1 id="introTitle">Moments captured when it matters.</h1>
+      <p class="hero-sub">I'm Yevin, a photographer focused on collegiate esports, sports, campus culture, and live event coverage with quick-turnaround galleries.</p>
+      <div class="hero-cta">
+        <a class="btn btn-primary" href="/work/">View Work</a>
+        <a class="btn" href="/contact/#inquiry">Book Coverage</a>
       </div>
-      <div class="spotlight-actions">
-        <a class="btn btn-primary" id="featureLink" href="/work/mason-day-2026/" aria-labelledby="featureButton featureTitle">
-          <span id="featureButton">View album</span>
-          <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 19 19 5M5 5h14v14"/></svg>
-        </a>
-        <a class="btn" href="/contact/#inquiry">Book coverage</a>
-        <div class="spotlight-nav" hidden>
-          <span id="featureIndex" aria-hidden="true"></span>
-          <button type="button" aria-label="Previous featured album" data-step="-1">
-            <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M20 12H4m7-7-7 7 7 7"/></svg>
-          </button>
-          <button type="button" aria-label="Next featured album" data-step="1">
-            <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 12h16m-7-7 7 7-7 7"/></svg>
-          </button>
+    </section>
+    <section class="spotlight" id="featuredGrid" aria-label="Selected work" aria-roledescription="carousel">
+      <img class="spotlight-photo" src="/albums/apac-night-market-2026/123.jpg" fetchpriority="high" alt="Bixby sings into a microphone under amber stage lights."/>
+      <div class="spotlight-inner">
+        <div aria-live="polite" aria-atomic="true">
+          <p class="eyebrow" id="featureMeta">Concert &nbsp;/&nbsp; Apr 18, 2026</p>
+          <h2 id="featureTitle">Bixby</h2>
+          <p id="featureCaption">APAC Night Market at GMU</p>
+        </div>
+        <div class="spotlight-actions">
+          <a class="btn btn-primary" id="featureLink" href="/work/apac-night-market-2026/" aria-labelledby="featureButton featureTitle">
+            <span id="featureButton">View album</span>
+            <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 19 19 5M5 5h14v14"/></svg>
+          </a>
+          <div class="spotlight-nav" hidden>
+            <span id="featureIndex" aria-hidden="true"></span>
+            <button type="button" aria-label="Previous featured album" data-step="-1">
+              <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M20 12H4m7-7-7 7 7 7"/></svg>
+            </button>
+            <button type="button" aria-label="Next featured album" data-step="1">
+              <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 12h16m-7-7 7 7-7 7"/></svg>
+            </button>
+          </div>
         </div>
       </div>
-    </div>
-  </section>
+    </section>
+  </div>
 
   <section class="container archive" id="work" aria-labelledby="workTitle">
     <div class="archive-title">
@@ -152,7 +162,7 @@
 </footer>
 
 <script src="/data.js?v=16"></script>
-<script src="/app.js?v=16"></script>
+<script src="/app.js?v=16.1"></script>
 
 </body>
 </html>
